@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClaimLens — Health Insurance Claim Intelligence Platform</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div id="toast-container"></div>
+
+  <div id="auth-view" class="auth-shell">
+    <div class="auth-card">
+      <div class="brand-row">
+        <div class="brand-logo">CL</div>
+        <div>
+          <h1>ClaimLens</h1>
+          <p class="subtitle">Health Insurance Claim Intelligence &amp; Resolution Platform</p>
+        </div>
+      </div>
+
+      <div class="trust-banner">
+        <strong>Evidence-First &amp; Neutral:</strong> Every coverage finding cites exact policy clauses &amp; page numbers. Financial estimates use deterministic arithmetic with reproducibility hashes.
+      </div>
+
+      <div class="auth-tabs">
+        <button id="tab-login" class="tab-btn active" onclick="switchAuthTab('login')">Sign In</button>
+        <button id="tab-register" class="tab-btn" onclick="switchAuthTab('register')">Create Account</button>
+      </div>
+
+      <form id="login-form" onsubmit="handleLogin(event)">
+        <label>Email Address
+          <input id="login-email" type="email" required placeholder="ananya.sharma@example.com" />
+        </label>
+        <label>Password
+          <input id="login-password" type="password" required placeholder="••••••••" />
+        </label>
+        <button type="submit" class="btn btn-primary btn-block">Sign In to Workspace</button>
+      </form>
+
+      <form id="register-form" class="hidden" onsubmit="handleRegister(event)">
+        <label>Full Name
+          <input id="reg-name" type="text" required placeholder="Your full name" />
+        </label>
+        <label>Email Address
+          <input id="reg-email" type="email" required placeholder="name@example.com" />
+        </label>
+        <label>Password (min 6 chars)
+          <input id="reg-password" type="password" required minlength="6" placeholder="Minimum 6 characters" />
+        </label>
+        <label>Account Role
+          <select id="reg-role">
+            <option value="policyholder">Policyholder (Manage my claims &amp; grievances)</option>
+            <option value="reviewer">Claims Reviewer (Audit &amp; verify all claims)</option>
+          </select>
+        </label>
+        <button type="submit" class="btn btn-primary btn-block">Register &amp; Enter Workspace</button>
+      </form>
+
+      <div class="demo-box">
+        <div class="demo-title">One-Click Demo Personas (Preloaded with 3 Realistic Sample Cases)</div>
+        <div id="demo-accounts-list" class="demo-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="app-view" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-logo small">CL</div>
+        <div>
+          <div class="brand-name">ClaimLens</div>
+          <div class="brand-tag" id="sidebar-role-badge">Policyholder</div>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" data-section="dashboard" onclick="showMainSection('dashboard')">
+          <span>📊</span> Dashboard &amp; Claims
+        </button>
+        <button class="nav-item" data-section="new-claim" onclick="showMainSection('new-claim')">
+          <span>➕</span> New Claim Dossier
+        </button>
+        <button class="nav-item hidden" id="nav-audit" data-section="audit" onclick="showMainSection('audit')">
+          <span>🛡️</span> Compliance Audit Log
+        </button>
+        <button class="nav-item" data-section="samples" onclick="showMainSection('samples')">
+          <span>📄</span> Sample PDFs Library
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-pill">
+          <div id="user-display-name" class="user-name">User</div>
+          <div id="user-display-email" class="user-email">email</div>
+        </div>
+        <div id="ai-mode-pill" class="ai-pill">Mode: Deterministic</div>
+        <button class="btn btn-outline btn-block" onclick="logout()">Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <section id="section-dashboard" class="page-section">
+        <div class="page-header">
+          <div>
+            <h2 id="dashboard-heading">Claim Portfolio Dashboard</h2>
+            <p class="muted">Track submissions, deterministic payout estimates, insurer settlement variances, and grievance drafts.</p>
+          </div>
+          <button class="btn btn-primary" onclick="showMainSection('new-claim')">+ Start New Claim</button>
+        </div>
+
+        <div id="kpi-grid" class="kpi-grid"></div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Claims &amp; Resolution Queue</h3>
+            <select id="status-filter" onchange="loadDashboard()">
+              <option value="">All Statuses</option>
+              <option value="DISCREPANCY_FLAGGED">Discrepancy Flagged</option>
+              <option value="GRIEVANCE_DRAFTED">Grievance Drafted</option>
+              <option value="ESTIMATED">Estimated</option>
+              <option value="SETTLEMENT_VERIFIED">Settlement Verified</option>
+              <option value="CLOSED_UPHELD">Closed / Upheld</option>
+            </select>
+          </div>
+          <div id="claims-table-wrap" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <section id="section-new-claim" class="page-section hidden">
+        <div class="page-header">
+          <div>
+            <h2>Create New Health Insurance Claim Dossier</h2>
+            <p class="muted">Enter basic policy &amp; hospitalisation details, then upload your Policy PDF, Itemised Bill, Discharge Summary, and Settlement Letter.</p>
+          </div>
+          <button class="btn btn-outline" onclick="showMainSection('dashboard')">← Back to Dashboard</button>
+        </div>
+
+        <div class="card form-card">
+          <form id="create-claim-form" onsubmit="handleCreateClaim(event)">
+            <div class="form-grid">
+              <label>Patient Full Name *
+                <input name="patient_name" required placeholder="e.g., Rohan Kulkarni" />
+              </label>
+              <label>Insurance Company *
+                <input name="insurer_name" required placeholder="e.g., Aegis General Insurance" />
+              </label>
+              <label>Policy Number *
+                <input name="policy_number" required placeholder="e.g., HSG-2024-112233" />
+              </label>
+              <label>Hospital Name *
+                <input name="hospital_name" required placeholder="e.g., Apollo Multispecialty Hospital" />
+              </label>
+              <label>Primary Diagnosis / Procedure
+                <input name="diagnosis" placeholder="e.g., Laparoscopic Appendectomy" />
+              </label>
+              <label>Policy Inception Date (for Waiting Period checks)
+                <input name="policy_inception_date" type="date" />
+              </label>
+              <label>Date of Admission
+                <input name="admission_date" type="date" />
+              </label>
+              <label>Date of Discharge
+                <input name="discharge_date" type="date" />
+              </label>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Create Claim &amp; Upload Documents →</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section id="section-claim-detail" class="page-section hidden">
+        <div class="page-header">
+          <div>
+            <button class="btn-link" onclick="showMainSection('dashboard')">← Back to All Claims</button>
+            <h2 id="detail-title">Claim Detail</h2>
+            <p id="detail-meta" class="muted"></p>
+          </div>
+          <div class="header-actions">
+            <span id="detail-status-badge" class="badge">STATUS</span>
+            <button class="btn btn-outline" onclick="reRunAnalysis()">↻ Re-run Analysis</button>
+          </div>
+        </div>
+
+        <div id="detail-kpis" class="kpi-grid compact"></div>
+
+        <div class="workspace-tabs" id="detail-tabs">
+          <button class="wtab active" data-tab="documents" onclick="switchDetailTab('documents')">1. Documents &amp; Extraction</button>
+          <button class="wtab" data-tab="coverage" onclick="switchDetailTab('coverage')">2. Policy Coverage Analysis</button>
+          <button class="wtab" data-tab="estimation" onclick="switchDetailTab('estimation')">3. Deterministic Estimator</button>
+          <button class="wtab" data-tab="verification" onclick="switchDetailTab('verification')">4. Settlement Verification</button>
+          <button class="wtab" data-tab="grievance" onclick="switchDetailTab('grievance')">5. Grievance &amp; Escalation</button>
+          <button class="wtab" data-tab="timeline" onclick="switchDetailTab('timeline')">6. Timeline &amp; Reviewer Panel</button>
+        </div>
+
+        <div id="detail-tab-body"></div>
+      </section>
+
+      <section id="section-audit" class="page-section hidden">
+        <div class="page-header">
+          <div>
+            <h2>Compliance &amp; Security Audit Trail</h2>
+            <p class="muted">PII-redacted chronological audit log accessible to authorized Claims Reviewers.</p>
+          </div>
+          <button class="btn btn-outline" onclick="loadAuditLogs()">↻ Refresh</button>
+        </div>
+        <div class="card">
+          <div id="audit-table-wrap" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <section id="section-samples" class="page-section hidden">
+        <div class="page-header">
+          <div>
+            <h2>Sample Insurance PDFs Library</h2>
+            <p class="muted">Download any sample policy, hospital bill, discharge summary, or settlement statement to test live uploading and extraction.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div id="sample-pdfs-grid" class="sample-grid"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>

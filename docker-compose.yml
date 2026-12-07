@@ -1,0 +1,13 @@
+services:
+  claimlens:
+    build: .
+    container_name: claimlens-platform
+    ports:
+      - "8000:8000"
+    environment:
+      - CLAIMLENS_JWT_SECRET=demo-secret-replace-in-production
+      - CLAIMLENS_CURRENCY=INR
+      - LLM_PROVIDER=none
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
